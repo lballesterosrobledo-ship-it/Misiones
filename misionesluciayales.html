@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestras misiones</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120d1f;--card:#1b1230;--pink:#ff5fb7;--pink2:#ff9ad5;--txt:#f6eefc;--mut:#b7a6d1;--tan:#f7dfb8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+body{padding-bottom:90px}
+h1,h2,.hd{font-family:Oswald,Impact,sans-serif;letter-spacing:.3px}
+.hud{position:sticky;top:0;z-index:900;background:#0d0818ee;backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;border-bottom:2px solid var(--pink);box-shadow:0 0 18px #ff5fb766}
+.row{display:flex;align-items:center;gap:10px}
+.badge{font-size:34px;line-height:1}
+.lvl{font-family:Oswald;font-size:22px}
+.bar{height:10px;border-radius:6px;background:#2a1d47;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--pink2));transition:width .6s}
+.sub{font-size:12px;color:var(--mut)}
+.sp{flex:1}
+button,select,input,textarea{font:inherit;color:var(--txt)}
+.btn{background:var(--card);border:1.5px solid var(--pink);border-radius:10px;padding:8px 12px;cursor:pointer;box-shadow:0 0 10px #ff5fb744}
+.btn.on{background:var(--pink);color:#1b0b2b;font-weight:600}
+#map{height:46vh;min-height:300px;width:100%}
+.leaflet-container{background:#161027}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(255deg) brightness(.85) saturate(.7) contrast(1.05)}
+.pin{width:38px;height:38px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:#140c26;border:2.5px solid var(--pink);display:grid;place-items:center;box-shadow:0 0 12px var(--pink)}
+.pin span{transform:rotate(45deg);font-size:18px}
+.pin.done{opacity:.55;border-color:#7fffb0;box-shadow:0 0 10px #7fffb0}
+.home{display:inline-block;background:var(--tan);color:#2b1b0b;border-radius:8px;padding:2px 6px;font:700 12px Oswald;white-space:nowrap}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:transparent;box-shadow:none}
+.leaflet-popup-content{margin:0;width:290px!important}
+.list{padding:14px;display:grid;gap:22px;max-width:640px;margin:0 auto}
+.m{position:relative;display:flex;gap:10px;align-items:center}
+.dist{width:62px;text-align:center;flex:none}
+.dist .pin2{width:50px;height:50px;margin:0 auto;border-radius:50% 50% 50% 8px;background:#140c26;border:2.5px solid var(--pink);display:grid;place-items:center;font-size:22px;transform:rotate(-45deg)}
+.dist .pin2 b{transform:rotate(45deg);font-weight:400}
+.dist small{font:700 15px Oswald;display:block;margin-top:5px}
+.card{flex:1;background:var(--card);border:2px solid var(--pink);border-radius:14px;padding:14px 14px 10px;box-shadow:0 0 16px #ff5fb788,inset 0 0 14px #ff5fb722;position:relative}
+.tag{position:absolute;top:-14px;right:14px;background:var(--pink);color:#1b0b2b;font:700 13px Oswald;padding:3px 12px;border-radius:10px 10px 0 0}
+.ttl{display:flex;gap:8px;align-items:center;font:700 24px/1 Oswald;text-transform:uppercase}
+.ttl .a{background:var(--pink);color:#1b0b2b;width:26px;height:26px;display:grid;place-items:center;font-size:18px;flex:none}
+.th{color:var(--pink2);font-size:14px;margin:6px 0 4px}
+.d{font-size:14px;color:#e9dcf7;margin-bottom:8px}
+.ft{border-top:1px solid #6a4a8f;padding-top:8px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.xp{margin-left:auto;font:700 20px Oswald;color:var(--pink2)}
+.chk{width:20px;height:20px;border:2px solid var(--txt);border-radius:3px;display:inline-grid;place-items:center;cursor:pointer;background:none}
+.card.fin{opacity:.7}.card.fin .ttl{text-decoration:line-through}
+.act{display:flex;gap:6px;margin-top:8px}
+.act button{background:none;border:1px solid #6a4a8f;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:13px}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:58px;height:58px;border-radius:50%;background:var(--pink);color:#1b0b2b;font-size:32px;border:0;box-shadow:0 0 20px var(--pink);z-index:950;cursor:pointer}
+dialog{max-height:92vh;overflow:auto;background:var(--card);color:var(--txt);border:2px solid var(--pink);border-radius:16px;width:min(94vw,440px);padding:16px;box-shadow:0 0 30px #ff5fb788}
+dialog::backdrop{background:#000a}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+input[type=date]{color-scheme:dark}
+.ph{width:100%;max-height:170px;object-fit:cover;border-radius:10px;border:1.5px solid var(--pink);margin-bottom:8px;cursor:zoom-in}
+.pin.late{border-color:#ff4d6d;animation:pulse 1.3s infinite}.pin.soon{border-color:var(--tan);box-shadow:0 0 14px var(--tan)}
+@keyframes pulse{0%,100%{box-shadow:0 0 6px #ff4d6d}50%{box-shadow:0 0 22px 4px #ff4d6d}}
+.card.late{border-color:#ff4d6d;box-shadow:0 0 16px #ff4d6daa,inset 0 0 14px #ff4d6d22}.card.soon{border-color:var(--tan);box-shadow:0 0 14px #f7dfb899}
+#al{font-size:13px;font-weight:600;margin-top:4px}#al.late{color:#ff7a8a}#al.soon{color:var(--tan)}
+.dl{font-size:13px;color:var(--tan);margin-bottom:8px}.dl.late{color:#ff7a8a}
+input,select,textarea{width:100%;background:#0f0a1d;border:1.5px solid #5b3f86;border-radius:9px;padding:9px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;left:50%;top:90px;transform:translateX(-50%);background:var(--pink);color:#1b0b2b;font:700 20px Oswald;padding:10px 20px;border-radius:12px;z-index:2000;box-shadow:0 0 30px var(--pink);animation:pop .4s}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+.banner{position:absolute;z-index:800;left:50%;transform:translateX(-50%);top:10px;background:var(--tan);color:#2b1b0b;padding:8px 14px;border-radius:10px;font-weight:600;display:none}
+.stp{display:flex;gap:8px;align-items:center;font-size:14px;margin:5px 0}.steps{margin-bottom:8px}.stp .chk{flex:none}
+.sug{display:grid;gap:4px;margin-top:6px}.sg{text-align:left;background:#0f0a1d;border:1px solid #5b3f86;border-radius:8px;padding:8px;font-size:13px;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:20px}
+:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<div class="hud">
+  <div class="row">
+    <div class="badge" id="bd"></div>
+    <div><div class="lvl hd" id="lv"></div><div class="sub" id="bn"></div></div>
+    <div class="sp"></div>
+    <div style="text-align:right"><div class="hd" id="xpt" style="font-size:20px"></div><div class="sub" id="hr"></div></div>
+  </div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="sub" id="ct" style="margin-top:6px"></div><div id="al"></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="mode"></button>
+    <button class="btn" id="cfg">⚙️</button>
+    <button class="btn" id="share">📤 Compartir</button>
+    <button class="btn" id="imp">📥 Importar</button>
+  </div>
+</div>
+
+<div style="position:relative"><div id="map"></div><div class="banner" id="bnr">📍 Toca el mapa para elegir el sitio</div></div>
+<div class="list" id="list"></div>
+<button class="fab" id="add" aria-label="Nueva misión">+</button>
+
+<dialog id="dm"><form method="dialog" id="fm" onsubmit="return false">
+  <h2 class="hd" style="margin:0" id="dmt">Nueva misión</h2>
+  <label>Título</label><input id="f_t" placeholder="Ej: Ver el atardecer en Santorini">
+  <div class="g2"><div><label>Tipo de misión</label><select id="f_ty"><option>NUEVA MISIÓN</option><option>MISIÓN PRINCIPAL</option><option>MISIÓN ESPECIAL</option><option>MISIÓN SECUNDARIA</option><option>MISIÓN FINAL</option></select></div>
+  <div><label>Icono</label><select id="f_i"></select></div></div>
+  <label>Descripción</label><textarea id="f_d" rows="2" placeholder="Lo que haríamos allí…"></textarea>
+  <div class="g2"><div><label>XP</label><input id="f_x" type="number" min="0" value="100"></div>
+  <div><label>Corazones (1-3)</label><select id="f_h"><option>1</option><option>2</option><option>3</option></select></div></div>
+  <label>Pasos por completar (0 = sin lista)</label><input id="f_n" type="number" min="0" max="15" value="0"><div id="f_steps"></div>
+  <label>Fecha límite (opcional)</label><input id="f_dl" type="date">
+  <label>Sitio (busca o toca el mapa)</label>
+  <div class="row"><input id="f_s" placeholder="Ej: Santorini, Grecia"><button class="btn" id="f_go" type="button">🔎</button><button class="btn" id="f_pick" type="button">📍</button></div>
+  <div class="sug" id="sug"></div><div class="sub" id="f_loc" style="margin-top:4px"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="f_c" type="button">Cancelar</button><div class="sp"></div><button class="btn on" id="f_ok" type="button">Guardar misión</button></div>
+</form></dialog>
+
+<dialog id="dc"><h2 class="hd" style="margin:0">Ajustes</h2>
+  <label>Tu nombre (sale en las misiones)</label><input id="c_n">
+  <label>XP necesaria por nivel</label><input id="c_x" type="number" min="10">
+  <label>Su nombre (jugador)</label><input id="c_p">
+  <label>PIN de creadora (sin PIN, cualquiera puede crear misiones)</label><input id="c_pin" inputmode="numeric" maxlength="8" placeholder="Ej: 1234">
+  <div class="row" style="margin-top:14px"><button class="btn" id="c_imp" type="button">📥 Importar código</button><div class="sp"></div><button class="btn on" id="c_ok" type="button">Listo</button></div>
+</dialog>
+
+<input type="file" id="ph" accept="image/*" hidden>
+<dialog id="dp" onclick="this.close()"><img id="dpi" style="width:100%;border-radius:10px" alt=""></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const HOME={lat:39.9833,lng:-4.2833,name:'Torrijos'}, HER={lat:40.0592,lng:-4.2394,name:'Fuensalida'};
+const ICONS=['☕','🛒','🏠','📦','💐','🍽️','🏖️','🏔️','🎢','🎬','✈️','🚆','🏰','🎡','🍕','🌅','📸','🎵'];
+const BADGES=[['🌱','Recién llegado'],['🌸','Cómplice'],['💖','Compañero de ruta'],['💎','Alma gemela'],['👑','Leyenda del mapa']];
+const KEY='misiones_v1';
+let S={name:'ella',player:'él',lvlXp:300,missions:[],mode:'play',pin:''};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.missions.forEach(m=>{if(!m.steps&&m.total>0)m.steps=Array.from({length:m.total},(_,j)=>({t:'',d:j<m.done}))});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const fk=n=>n<10?n.toFixed(1).replace('.',','):Math.round(n).toLocaleString('es-ES');
+
+const map=L.map('map',{worldCopyJump:true,minZoom:2}).setView([40.02,-4.26],10);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+[[HOME,'🏡 Torrijos'],[HER,'🏡 Fuensalida']].forEach(([p,t])=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="home">${t}</div>`,iconSize:[0,0]})}).addTo(map));
+let layer=L.layerGroup().addTo(map);
+
+function dleft(m){if(!m.deadline||m.completed)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(m.deadline+'T00:00:00')-t)/864e5)}
+function dst(m){const n=dleft(m);return n===null?'':n<0?'late':n<=3?'soon':''}
+function cardHTML(m,i,withBtns){
+  const fin=m.completed,st=m.steps||[];
+  const nm=esc(S.name),th=m.hearts>=2?`A ${nm} le hará mucha ilusión`:`${nm} te lo agradecerá`;
+  const d=km(HOME.lat,HOME.lng,m.lat,m.lng);
+  const nd=st.filter(x=>x.d).length;
+  const today=new Date();today.setHours(0,0,0,0);
+  let dl='';if(m.deadline&&!m.completed){const n=Math.round((new Date(m.deadline+'T00:00:00')-today)/864e5);
+    dl=`<div class="dl ${n<0?'late':''}">⏰ ${n<0?'Vencida hace '+(-n)+(n===-1?' día':' días'):n===0?'¡Es hoy!':'Quedan '+n+(n===1?' día':' días')}</div>`}
+  const ph=withBtns&&m.photo?`<img class="ph" data-v="${i}" src="${m.photo}" alt="Recuerdo">`:'';
+  const acts=withBtns?((S.mode==='create'?`<button data-e="${i}">✏️ Editar</button><button data-x="${i}">🗑 Borrar</button>`:'')+(m.completed?`<button data-p="${i}">📷 ${m.photo?'Cambiar foto':'Añadir foto'}</button>`:'')):'';
+  const steps=st.length?`<div class="steps">${st.map((x,j)=>`<div class="stp"><span class="chk" data-i="${i}" data-j="${j}" role="button" aria-label="Marcar paso">${x.d?'✔':''}</span><span>${esc(x.t||('Paso '+(j+1)))}</span></div>`).join('')}</div>`:'';
+  const foot=st.length?`<span>${nd} / ${st.length} pasos · ${esc(m.place||'')}</span>`:`<span class="chk" data-i="${i}" role="button" aria-label="Completar">${m.completed?'✔':''}</span>${esc(m.place||'')}`;
+  return `<div class="m"><div class="dist"><div class="pin2"><b>${m.icon}</b></div><small>${fk(d)} km</small></div>
+  <div class="card ${fin?'fin':''} ${dst(m)}"><div class="tag">${esc(m.type)}</div>
+  <div class="ttl"><span class="a">${esc((S.name[0]||'A').toUpperCase())}</span>${esc(m.title)}</div>
+  <div class="th">+${'♥'.repeat(m.hearts)} ${th}</div><div class="d">${esc(m.desc)}</div>${steps}${dl}${ph}
+  <div class="ft">${foot}<span class="xp">+${m.xp} XP</span></div>
+  ${acts?`<div class="act">${acts}</div>`:''}</div></div>`;
+}
+function totalXp(){return S.missions.filter(m=>m.completed).reduce((a,m)=>a+m.xp,0)}
+function render(){
+  const xp=totalXp(),lv=Math.floor(xp/S.lvlXp)+1,b=BADGES[Math.min(lv-1,BADGES.length-1)];
+  $('bd').textContent=b[0];$('lv').textContent='Nivel '+lv;$('bn').textContent=b[1];
+  $('xpt').textContent=xp+' XP';$('pb').style.width=((xp%S.lvlXp)/S.lvlXp*100)+'%';
+  $('hr').textContent='♥ '+S.missions.filter(m=>m.completed).reduce((a,m)=>a+m.hearts,0)+' · faltan '+(S.lvlXp-xp%S.lvlXp)+' XP';
+  const fl=c=>String.fromCodePoint(...c.toUpperCase().split('').map(x=>127397+x.charCodeAt()));
+  const all={},vis={};S.missions.forEach(m=>{if(m.cc){all[m.cc]=1;if(m.completed)vis[m.cc]=1}});
+  $('ct').textContent=Object.keys(all).length?`🌍 ${Object.keys(vis).length} / ${Object.keys(all).length} países  ${Object.keys(vis).map(fl).join(' ')}`:'🌍 Añade misiones para empezar tu mapa de países';
+  const lt=S.missions.filter(m=>dst(m)==='late').length,sn=S.missions.filter(m=>dst(m)==='soon').length;
+  $('al').className=lt?'late':sn?'soon':'';
+  $('al').textContent=lt?`⚠️ ${lt} ${lt===1?'misión vencida':'misiones vencidas'}${sn?` · ${sn} vence${sn===1?'':'n'} pronto`:''}`:sn?`⏰ ${sn} ${sn===1?'misión vence':'misiones vencen'} en 3 días o menos`:'';
+  $('mode').textContent=S.mode==='create'?'✏️ Modo creadora':'🎮 Modo jugador';
+  $('add').style.display=S.mode==='create'?'':'none';$('share').style.display=S.mode==='create'?'':'none';
+  $('list').innerHTML=S.missions.length?S.missions.map((m,i)=>cardHTML(m,i,true)).join(''):'<div class="empty">Aún no hay misiones. Toca + para crear la primera.</div>';
+  layer.clearLayers();
+  S.missions.forEach((m,i)=>{
+    const mk=L.marker([m.lat,m.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${m.completed?'done':dst(m)}"><span>${m.icon}</span></div>`,iconSize:[38,38],iconAnchor:[8,38]})}).addTo(layer);
+    mk.bindPopup(`<div class="m" style="display:block">${cardHTML(m,i,false).replace(/<div class="dist">.*?<\/small><\/div>/,'')}</div>`,{closeButton:false,maxWidth:300});
+  });
+}
+let lastLvl=null;
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function toggle(i,j){
+  const m=S.missions[i],before=Math.floor(totalXp()/S.lvlXp),was=m.completed;
+  if(m.steps&&m.steps.length){if(j==null)return;m.steps[j].d=!m.steps[j].d;m.completed=m.steps.every(x=>x.d)}
+  else m.completed=!m.completed;
+  save();render();
+  const after=Math.floor(totalXp()/S.lvlXp);
+  if(m.completed&&!was)toast('¡Misión completada! +'+m.xp+' XP');
+  if(after>before)setTimeout(()=>toast('🎉 ¡Nivel '+(after+1)+'! '+BADGES[Math.min(after,BADGES.length-1)][0]),2700);
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chk');if(c){toggle(+c.dataset.i,c.dataset.j===undefined?null:+c.dataset.j);map.closePopup();return}
+  const pb=e.target.closest('[data-p]');if(pb){photoFor=+pb.dataset.p;$('ph').click();return}
+  const vb=e.target.closest('[data-v]');if(vb){$('dpi').src=S.missions[+vb.dataset.v].photo;$('dp').showModal();return}
+  const ed=e.target.closest('[data-e]');if(ed)return openForm(+ed.dataset.e);
+  const x=e.target.closest('[data-x]');if(x&&confirm('¿Borrar esta misión?')){S.missions.splice(+x.dataset.x,1);save();render()}
+});
+$('f_i').innerHTML=ICONS.map(i=>`<option>${i}</option>`).join('');
+let curSteps=[];
+function syncSteps(){document.querySelectorAll('[data-s]').forEach(e=>{if(curSteps[+e.dataset.s])curSteps[+e.dataset.s].t=e.value})}
+function stepInputs(){const n=Math.max(0,Math.min(15,+$('f_n').value||0));curSteps=curSteps.slice(0,n);while(curSteps.length<n)curSteps.push({t:'',d:false});
+$('f_steps').innerHTML=curSteps.map((x,j)=>`<input data-s="${j}" placeholder="Paso ${j+1}: ej. Comprar leche" value="${esc(x.t)}" style="margin-top:6px">`).join('')}
+$('f_n').oninput=()=>{syncSteps();stepInputs()};
+let editing=-1,pos=null,picking=false;
+function setLoc(p,t){pos=p;$('f_loc').textContent=p?`📍 ${t||''} (${p.lat.toFixed(3)}, ${p.lng.toFixed(3)})`:'Sin sitio elegido'}
+function openForm(i){
+  editing=i;const m=i>=0?S.missions[i]:null;
+  $('dmt').textContent=m?'Editar misión':'Nueva misión';
+  $('f_t').value=m?m.title:'';$('f_ty').value=m?m.type:'NUEVA MISIÓN';$('f_i').value=m?m.icon:ICONS[0];
+  $('f_d').value=m?m.desc:'';$('f_x').value=m?m.xp:100;$('f_h').value=m?m.hearts:1;curSteps=m&&m.steps?JSON.parse(JSON.stringify(m.steps)):[];$('f_n').value=curSteps.length;stepInputs();$('sug').innerHTML='';$('f_s').value=m?m.place:'';
+  $('f_dl').value=m?m.deadline||'':'';setLoc(m?{lat:m.lat,lng:m.lng,country:m.country,cc:m.cc}:null,m?m.place:'');$('dm').showModal();
+}
+$('add').onclick=()=>openForm(-1);
+$('f_c').onclick=()=>$('dm').close();
+$('f_pick').onclick=()=>{picking=true;$('dm').close();$('bnr').style.display='block';document.getElementById('map').scrollIntoView({behavior:'smooth'})};
+map.on('click',e=>{if(!picking)return;picking=false;$('bnr').style.display='none';
+  const p={lat:e.latlng.lat,lng:e.latlng.lng};setLoc(p,$('f_s').value);$('dm').showModal();
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&addressdetails=1&accept-language=es&lat=${p.lat}&lon=${p.lng}`).then(r=>r.json()).then(r=>{
+    if(!r.address)return;p.country=r.address.country;p.cc=r.address.country_code;
+    if(!$('f_s').value.trim())$('f_s').value=r.display_name.split(',').slice(0,3).join(',');setLoc(p,$('f_s').value)}).catch(()=>{});
+});
+let tmr,found=[];
+async function search(q){
+  if(q.length<3)return;
+  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=1&accept-language=es&q='+encodeURIComponent(q))).json();
+    found=r;$('sug').innerHTML=r.length?r.map((x,k)=>`<button type="button" class="sg" data-k="${k}">📍 ${esc(x.display_name)}</button>`).join(''):'<div class="sub">Sin resultados. Prueba con más detalle o usa 📍 para tocar el mapa.</div>'}
+  catch(e){$('sug').innerHTML='<div class="sub">Sin conexión: usa 📍 para elegir en el mapa.</div>'}
+}
+$('f_s').oninput=()=>{clearTimeout(tmr);const q=$('f_s').value.trim();if(q.length<3){$('sug').innerHTML='';return}tmr=setTimeout(()=>search(q),500)};
+$('f_go').onclick=()=>search($('f_s').value.trim());
+$('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;const x=found[+b.dataset.k];
+  const nm=x.display_name.split(',').slice(0,3).join(',');$('f_s').value=nm;setLoc({lat:+x.lat,lng:+x.lon,country:x.address&&x.address.country,cc:x.address&&x.address.country_code},nm);$('sug').innerHTML=''};
+$('f_ok').onclick=()=>{
+  if(!$('f_t').value.trim())return $('f_t').focus();
+  if(!pos)return setLoc(null),$('f_loc').textContent='Elige un sitio con 🔎 o 📍.';
+  syncSteps();const old=editing>=0?S.missions[editing]:null,steps=curSteps.map(x=>({t:x.t.trim(),d:x.d}));
+  const m={id:old?old.id:Date.now(),type:$('f_ty').value,icon:$('f_i').value,title:$('f_t').value.trim(),desc:$('f_d').value.trim(),
+    xp:Math.max(0,+$('f_x').value||0),hearts:+$('f_h').value,steps,completed:steps.length?steps.every(x=>x.d):(old?old.completed:false),
+    place:$('f_s').value.trim(),lat:pos.lat,lng:pos.lng,country:pos.country,cc:pos.cc,deadline:$('f_dl').value,photo:old?old.photo:undefined};
+  if(old)S.missions[editing]=m;else S.missions.push(m);
+  save();render();$('dm').close();map.flyTo([m.lat,m.lng],6);
+};
+const unlock=()=>{if(!S.pin)return true;const p=prompt('PIN de creadora:');if(p===null)return false;if(p.trim()===S.pin)return true;alert('PIN incorrecto');return false};
+$('mode').onclick=()=>{if(S.mode==='play'&&!unlock())return;S.mode=S.mode==='create'?'play':'create';save();render()};
+$('cfg').onclick=()=>{if(S.mode!=='create'&&!unlock())return;$('c_pin').value=S.pin||'';$('c_n').value=S.name;$('c_p').value=S.player;$('c_x').value=S.lvlXp;$('dc').showModal()};
+$('c_ok').onclick=()=>{S.name=$('c_n').value.trim()||'ella';S.player=$('c_p').value.trim()||'él';S.lvlXp=Math.max(10,+$('c_x').value||300);S.pin=$('c_pin').value.trim();save();render();$('dc').close()};
+$('share').onclick=async()=>{
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{missions:S.missions.map(m=>Object.assign({},m,{photo:undefined}))})))));
+  try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(e){prompt('Copia este código:',code)}
+};
+$('imp').onclick=$('c_imp').onclick=()=>{
+  const c=prompt('Pega el código:');if(!c)return;
+  try{const inc=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));const old={};S.missions.forEach(m=>old[m.id]=m);
+    inc.missions=inc.missions.map(m=>{const o=old[m.id];if(!o)return m;m.photo=o.photo;
+      if(m.steps&&m.steps.length){m.steps.forEach((x,j)=>x.d=!!(o.steps&&o.steps[j]&&o.steps[j].d));m.completed=m.steps.every(x=>x.d)}else m.completed=o.completed;return m});
+    S=Object.assign(S,inc,{mode:S.mode});save();render();$('dc').close();toast('Importado')}catch(e){alert('Código no válido')}
+};
+let photoFor=-1;
+$('ph').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const m=S.missions[photoFor],old=m.photo;m.photo=c.toDataURL('image/jpeg',.72);
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){m.photo=old;alert('No hay espacio para más fotos en este navegador.')}
+    render();map.closePopup()};img.src=u};
+render();
+</script>
+</body></html>
